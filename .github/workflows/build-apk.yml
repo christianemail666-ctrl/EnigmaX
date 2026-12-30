@@ -22,15 +22,13 @@ jobs:
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
           SDKM=$(find "$ANDROID_SDK_ROOT" -maxdepth 4 -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)
           if [ -n "$SDKM" ]; then
-            echo "Using $SDKM"
             yes | "$SDKM" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
             "$SDKM" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
-          else
-            echo "sdkmanager not found, relying on preinstalled SDK"
-            ls -la "$ANDROID_SDK_ROOT/platforms" "$ANDROID_SDK_ROOT/build-tools" 2>/dev/null || true
           fi
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --warning-mode all
+        run: |
+          pwd && ls -la
+          gradle assembleDebug --init-script .github/gradle/init.gradle.kts --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: EnigmaX-debug-apk
