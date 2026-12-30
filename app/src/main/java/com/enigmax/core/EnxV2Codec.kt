@@ -81,7 +81,7 @@ object EnxV2Codec {
         cipher.updateAAD(aad)
         val ct = cipher.doFinal(plaintext.toByteArray(StandardCharsets.UTF_8))
 
-        val epkB64 = encodePublicKey(ephPair.public)
+        val ephemeralPublicKeyB64 = encodePublicKey(ephPair.public)
         val ivB64 = Base64.encodeToString(iv, Base64.NO_WRAP)
         val ctB64 = Base64.encodeToString(ct, Base64.NO_WRAP)
 
@@ -126,7 +126,7 @@ object EnxV2Codec {
             to = json.getString("to"),
             seq = json.getLong("seq"),
             ts = json.getLong("ts"),
-            epkB64 = json.getString("epk"),
+            ephemeralPublicKeyB64 = json.getString("epk"),
             ivB64 = json.getString("iv"),
             ciphertextB64 = json.getString("ct"),
             signatureB64 = json.getString("sig")
@@ -134,7 +134,7 @@ object EnxV2Codec {
 
         val sigPayload = buildSigningPayload(
             env.from, env.to, env.seq, env.ts,
-            env.epkB64, env.ivB64, env.ciphertextB64
+            env.ephemeralPublicKeyB64, env.ivB64, env.ciphertextB64
         )
         val verifier = Signature.getInstance("SHA256withECDSA")
         verifier.initVerify(senderSigningPublicKey)
@@ -143,7 +143,7 @@ object EnxV2Codec {
             "Selhalo overeni podpisu odesilatele"
         }
 
-        val ephPub = decodePublicKey(env.epkB64)
+        val ephPub = decodePublicKey(env.ephemeralPublicKeyB64)
         val sharedSecret = deriveSharedSecret(recipientDhPrivateKey, ephPub)
         val aad = buildAad(env.from, env.to, env.seq, env.ts)
         val aesKey = hkdfSha256(
