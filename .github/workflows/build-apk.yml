@@ -14,21 +14,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Ensure Android SDK packages
+      - name: Ensure Android SDK & local.properties
         run: |
           export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
-          export ANDROID_HOME="$ANDROID_SDK_ROOT"
           echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
-          SDKM=$(find "$ANDROID_SDK_ROOT" -maxdepth 4 -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)
-          if [ -n "$SDKM" ]; then
-            yes | "$SDKM" --sdk_root="$ANDROID_SDK_ROOT" --licenses >/dev/null || true
-            "$SDKM" --sdk_root="$ANDROID_SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
-          fi
-      - name: Build Debug APK
+          ls -la settings.gradle.kts build.gradle.kts app/build.gradle.kts
+      - name: Check Gradle & generate wrapper if missing
         run: |
-          pwd && ls -la
-          gradle assembleDebug --init-script .github/gradle/init.gradle.kts --no-daemon --stacktrace
+          gradle --version
+          if [ ! -f ./gradlew ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x ./gradlew
+          ./gradlew --version
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace --refresh-dependencies
       - uses: actions/upload-artifact@v4
         with:
           name: EnigmaX-debug-apk
