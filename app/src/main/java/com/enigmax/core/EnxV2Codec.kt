@@ -85,7 +85,7 @@ object EnxV2Codec {
         val ivB64 = Base64.encodeToString(iv, Base64.NO_WRAP)
         val ctB64 = Base64.encodeToString(ct, Base64.NO_WRAP)
 
-        val sigPayload = buildSigningPayload(from, to, seq, ts, epkB64, ivB64, ctB64)
+        val sigPayload = buildSigningPayload(from, to, seq, ts, ephemeralPublicKeyB64, ivB64, ctB64)
         val signer = Signature.getInstance("SHA256withECDSA")
         signer.initSign(senderSigningPrivateKey)
         signer.update(sigPayload)
@@ -97,7 +97,7 @@ object EnxV2Codec {
             put("to", to)
             put("seq", seq)
             put("ts", ts)
-            put("epk", epkB64)
+            put("epk", ephemeralPublicKeyB64)
             put("iv", ivB64)
             put("ct", ctB64)
             put("sig", sigB64)
@@ -184,11 +184,11 @@ object EnxV2Codec {
         to: String,
         seq: Long,
         ts: Long,
-        epkB64: String,
+        ephemeralPublicKeyB64: String,
         ivB64: String,
         ctB64: String
     ): ByteArray =
-        "${buildAad(from, to, seq, ts).toString(StandardCharsets.UTF_8)}|$epkB64|$ivB64|$ctB64"
+        "${buildAad(from, to, seq, ts).toString(StandardCharsets.UTF_8)}|$ephemeralPublicKeyB64|$ivB64|$ctB64"
             .toByteArray(StandardCharsets.UTF_8)
 
     private fun hkdfSha256(ikm: ByteArray, salt: ByteArray, info: ByteArray, length: Int): ByteArray {
